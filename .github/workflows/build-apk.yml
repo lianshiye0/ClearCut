@@ -53,15 +53,22 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Ensure Android SDK & accept licenses
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK 37 if available
+      - name: Install Android SDK 37 & accept licenses
         run: |
-          set -e
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --list | grep -E "platforms;android-3[5-7]|build-tools;3[5-7]" || true
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" || sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME="${SDK}"
+          export ANDROID_SDK_ROOT="${SDK}"
+          echo "ANDROID_HOME=${SDK}" >> "${GITHUB_ENV}"
+          echo "ANDROID_SDK_ROOT=${SDK}" >> "${GITHUB_ENV}"
+          SDKMGR=$(find "${SDK}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "${SDKMGR}" ]; then
+            SDKMGR=$(command -v sdkmanager)
+          fi
+          echo "Using sdkmanager: ${SDKMGR}"
+          yes | "${SDKMGR}" --licenses > /dev/null || true
+          "${SDKMGR}" --list | grep -E "platforms;android-3[5-7]|build-tools;3[5-7]" || true
+          "${SDKMGR}" "platforms;android-37" "build-tools;36.0.0" || "${SDKMGR}" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
