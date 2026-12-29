@@ -341,13 +341,15 @@ private fun CaptionStyleCard(
     } else {
         null
     }
+    val styleTypeLabel = template.type.localizedName()
+    val styleAnimationLabel = template.animation.localizedName()
     Surface(
         modifier = modifier
             .semantics {
                 contentDescription = listOfNotNull(
-                    template.type.localizedName(),
+                    styleTypeLabel,
                     accessibilityLabel,
-                    template.animation.localizedName()
+                    styleAnimationLabel
                 ).joinToString(", ")
             }
             .clickable(onClick = onClick),
