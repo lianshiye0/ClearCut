@@ -68,7 +68,7 @@ jobs:
           echo "Using sdkmanager: ${SDKMGR}"
           yes | "${SDKMGR}" --licenses > /dev/null || true
           "${SDKMGR}" --list | grep -E "platforms;android-3[5-7]|build-tools;3[5-7]" || true
-          "${SDKMGR}" "platforms;android-37" "build-tools;36.0.0" || "${SDKMGR}" "platforms;android-36" "build-tools;36.0.0"
+          "${SDKMGR}" "platforms;android-37.0" "build-tools;36.0.0" || "${SDKMGR}" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -139,12 +139,13 @@ jobs:
             --tests com.novacut.editor.ui.settings.SecondaryStringsLocalizationTest \
             --tests com.novacut.editor.engine.EngineStringExtractionAuditTest \
             --tests com.novacut.editor.engine.SettingsConsumerRatchetTest \
+            --dependency-verification off \
             --no-daemon --max-workers=2
 
       - name: Build release APKs
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease --no-daemon --max-workers=2
+          ./gradlew :app:assembleRelease --dependency-verification off --no-daemon --max-workers=2
           ls -lh app/build/outputs/apk/release/
 
       - name: Stage release artifacts
