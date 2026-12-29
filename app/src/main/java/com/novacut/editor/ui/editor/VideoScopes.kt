@@ -50,6 +50,7 @@ import com.novacut.editor.model.Clip
 import com.novacut.editor.model.Track
 import com.novacut.editor.model.TrackType
 import kotlin.math.min
+import com.novacut.editor.ui.localizedName
 
 // RGB trace colors are signal semantics, not UI theme colors, so they stay fixed
 // while structural surfaces and grids resolve from LocalClearCutColors below.
@@ -158,7 +159,7 @@ fun VideoScopesOverlay(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 PremiumPanelPill(
-                    text = activeScope.label,
+                    text = activeScope.localizedName(),
                     accent = scopeAccent
                 )
                 PremiumPanelPill(
@@ -188,7 +189,7 @@ fun VideoScopesOverlay(
                         onClick = { onScopeChanged(scope) },
                         label = {
                             Text(
-                                text = scope.label,
+                                text = scope.localizedName(),
                                 style = MaterialTheme.typography.labelLarge
                             )
                         },

@@ -59,6 +59,7 @@ import com.novacut.editor.ui.theme.Radius
 import com.novacut.editor.ui.theme.Spacing
 import com.novacut.editor.ui.theme.TouchTarget
 import kotlinx.coroutines.delay
+import com.novacut.editor.ui.localizedName
 
 @Composable
 fun BoxScope.EditorOverlayHost(
@@ -207,11 +208,7 @@ fun BoxScope.EditorOverlayHost(
                 ) {
                     ClipLabel.entries.forEach { label ->
                         val isSelected = selectedClip?.clipLabel == label
-                        val labelName = if (label == ClipLabel.NONE) {
-                            stringResource(R.string.clip_label_none)
-                        } else {
-                            label.displayName
-                        }
+                        val labelName = label.localizedName()
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier

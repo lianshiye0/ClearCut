@@ -48,6 +48,7 @@ import com.novacut.editor.model.CaptionStyleTemplate
 import com.novacut.editor.model.CaptionTemplateType
 import com.novacut.editor.model.TextAnimation
 import com.novacut.editor.model.isAccessibilityPreset
+import com.novacut.editor.ui.localizedName
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -172,19 +173,19 @@ fun CaptionStyleGallery(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     StyleMetric(
-                        title = "Karaoke",
+                        title = stringResource(R.string.cap_gallery_metric_karaoke),
                         value = karaokeTemplates.size.toString(),
                         accent = ClearCutAccents.Yellow,
                         modifier = Modifier.width(metricWidth.coerceAtLeast(0.dp))
                     )
                     StyleMetric(
-                        title = "Editorial",
+                        title = stringResource(R.string.cap_gallery_metric_editorial),
                         value = editorialTemplates.size.toString(),
                         accent = ClearCutAccents.Mauve,
                         modifier = Modifier.width(metricWidth.coerceAtLeast(0.dp))
                     )
                     StyleMetric(
-                        title = "Accessible",
+                        title = stringResource(R.string.cap_gallery_metric_accessible),
                         value = accessibilityTemplates.size.toString(),
                         accent = ClearCutAccents.Green,
                         modifier = Modifier.width(metricWidth.coerceAtLeast(0.dp))
@@ -336,7 +337,7 @@ private fun CaptionStyleCard(
 ) {
     val semanticColors = LocalClearCutColors.current
     val accessibilityLabel = if (template.isAccessibilityPreset) {
-        stringResource(R.string.caption_style_accessibility_label, template.accessibilityPreset.displayName)
+        stringResource(R.string.caption_style_accessibility_label, template.accessibilityPreset.localizedName())
     } else {
         null
     }
@@ -344,9 +345,9 @@ private fun CaptionStyleCard(
         modifier = modifier
             .semantics {
                 contentDescription = listOfNotNull(
-                    template.type.displayName,
+                    template.type.localizedName(),
                     accessibilityLabel,
-                    template.animation.displayName
+                    template.animation.localizedName()
                 ).joinToString(", ")
             }
             .clickable(onClick = onClick),
@@ -382,7 +383,7 @@ private fun CaptionStyleCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = template.type.displayName,
+                    text = template.type.localizedName(),
                     style = MaterialTheme.typography.titleSmall,
                     color = semanticColors.text,
                     maxLines = 1,
@@ -395,7 +396,7 @@ private fun CaptionStyleCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PremiumPanelPill(
-                        text = template.animation.displayName,
+                        text = template.animation.localizedName(),
                         accent = accent
                     )
                     Text(
@@ -423,11 +424,11 @@ private fun CaptionStyleCard(
 @Composable
 private fun CaptionStylePreview(template: CaptionStyleTemplate) {
     val previewText = when {
-        template.wordByWord -> "Hello World"
-        template.accessibilityPreset == CaptionAccessibilityPreset.REDUCED_MOTION -> "No Motion"
-        template.accessibilityPreset == CaptionAccessibilityPreset.LARGE_TEXT -> "Large Text"
-        template.isAccessibilityPreset -> "Readable Text"
-        else -> "Sample Text"
+        template.wordByWord -> stringResource(R.string.cap_gallery_preview_hello_world)
+        template.accessibilityPreset == CaptionAccessibilityPreset.REDUCED_MOTION -> stringResource(R.string.cap_gallery_preview_no_motion)
+        template.accessibilityPreset == CaptionAccessibilityPreset.LARGE_TEXT -> stringResource(R.string.cap_gallery_preview_large_text)
+        template.isAccessibilityPreset -> stringResource(R.string.cap_gallery_preview_readable_text)
+        else -> stringResource(R.string.cap_gallery_preview_sample_text)
     }
     val textColor = Color(template.textColor)
     val backgroundColor = Color(template.backgroundColor)
@@ -448,7 +449,7 @@ private fun CaptionStylePreview(template: CaptionStyleTemplate) {
             horizontalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Hello ",
+                text = stringResource(R.string.cap_gallery_preview_hello),
                 color = highlightColor,
                 fontSize = previewSize.sp,
                 fontWeight = FontWeight.Bold,
@@ -462,7 +463,7 @@ private fun CaptionStylePreview(template: CaptionStyleTemplate) {
                 )
             )
             Text(
-                text = "World",
+                text = stringResource(R.string.cap_gallery_preview_world),
                 color = textColor,
                 fontSize = previewSize.sp,
                 fontWeight = FontWeight.Bold,

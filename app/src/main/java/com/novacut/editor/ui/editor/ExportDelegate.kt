@@ -1244,7 +1244,7 @@ class ExportDelegate(
                         .flatMap { it.clips }
                         .sortedBy { it.timelineStartMs }
                     if (allClips.isEmpty()) {
-                        val message = "No video clips"
+                        val message = text(R.string.export_no_video_clips)
                         updateExport {
                             it.copy(
                                 state = ExportState.ERROR,
@@ -1382,7 +1382,7 @@ class ExportDelegate(
                         tracks.filter { it.type == TrackType.OVERLAY }.flatMap { it.clips }
                     }).sortedBy { it.timelineStartMs }
                     if (allClips.isEmpty()) {
-                        val message = "No video clips"
+                        val message = text(R.string.export_no_video_clips)
                         updateExport {
                             it.copy(
                                 state = ExportState.ERROR,
@@ -2737,11 +2737,11 @@ class ExportDelegate(
             val interruptedCount = finalQueue.count { it.status == BatchExportStatus.INTERRUPTED }
             val summary = when {
                 interruptedCount > 0 -> text(R.string.batch_export_interrupted_summary, completedCount)
-                pausedCount > 0 -> "Batch paused ($completedCount items completed)"
-                cancelledCount > 0 && completedCount == 0 -> "Batch cancelled"
-                failedCount == 0 -> "Batch export complete ($completedCount items)"
-                completedCount == 0 -> "Batch export failed ($failedCount items)"
-                else -> "Batch export finished ($completedCount succeeded, $failedCount failed)"
+                pausedCount > 0 -> text(R.string.export_batch_paused, completedCount)
+                cancelledCount > 0 && completedCount == 0 -> text(R.string.export_batch_cancelled)
+                failedCount == 0 -> text(R.string.export_batch_complete, completedCount)
+                completedCount == 0 -> text(R.string.export_batch_failed, failedCount)
+                else -> text(R.string.export_batch_finished, completedCount, failedCount)
             }
             showToast(summary)
         }

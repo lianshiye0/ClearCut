@@ -1,0 +1,194 @@
+name: Build ClearCut Chinese APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_universal:
+        description: "Also publish universal / armeabi-v7a APKs"
+        required: false
+        type: boolean
+        default: false
+      run_locale_tests:
+        description: "Run locale & ratchet unit tests before building"
+        required: false
+        type: boolean
+        default: true
+  push:
+    branches:
+      - master
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "third_party/**"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: write
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx6144m -Dfile.encoding=UTF-8"
+
+jobs:
+  build-release-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Free disk space for Android build
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk/25.* /usr/local/lib/android/sdk/ndk/26.* /opt/ghc || true
+          df -h
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ensure Android SDK & accept licenses
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 37 if available
+        run: |
+          set -e
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --list | grep -E "platforms;android-3[5-7]|build-tools;3[5-7]" || true
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" || sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+
+      - name: Configure release signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.CLEARCUT_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.CLEARCUT_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.CLEARCUT_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.CLEARCUT_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${KEYSTORE_B64}" ] && [ -n "${STORE_PASS}" ] && [ -n "${KEY_ALIAS}" ] && [ -n "${KEY_PASS}" ]; then
+            echo "Using repository signing secrets."
+            echo "${KEYSTORE_B64}" | base64 -d > release-zh.p12
+            ALIAS="${KEY_ALIAS}"
+            SPASS="${STORE_PASS}"
+            KPASS="${KEY_PASS}"
+          else
+            echo "No signing secrets configured; generating temporary PKCS12 release key for this fork build."
+            ALIAS="clearcutzh"
+            SPASS="ClearCutZh2026!"
+            KPASS="ClearCutZh2026!"
+            keytool -genkeypair -v \
+              -storetype PKCS12 \
+              -keystore release-zh.p12 \
+              -storepass "${SPASS}" \
+              -alias "${ALIAS}" \
+              -keypass "${KPASS}" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10950 \
+              -dname "CN=ClearCut-zhCN, O=ForkBuild, C=CN"
+          fi
+
+          cat > keystore.properties <<EOF
+          storeFile=release-zh.p12
+          storePassword=${SPASS}
+          keyAlias=${ALIAS}
+          keyPassword=${KPASS}
+          EOF
+
+          CERT_SHA256=$(keytool -list -v -keystore release-zh.p12 -storepass "${SPASS}" -alias "${ALIAS}" \
+            | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          echo "Resolved signing cert SHA-256: ${CERT_SHA256}"
+
+          python - <<PY
+          import json
+          p = "app/release-signing-identity.json"
+          with open(p, "r", encoding="utf-8") as f:
+              data = json.load(f)
+          data["certificateSha256"] = "${CERT_SHA256}"
+          data["keyAlias"] = "${ALIAS}"
+          with open(p, "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+              f.write("\n")
+          PY
+
+      - name: Run localization & ratchet unit tests
+        if: ${{ github.event_name == 'push' || inputs.run_locale_tests }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testQaUnitTest \
+            --tests com.novacut.editor.LocaleResourceCoverageTest \
+            --tests com.novacut.editor.UiHardcodedLiteralRatchetTest \
+            --tests com.novacut.editor.ui.settings.SecondaryStringsLocalizationTest \
+            --tests com.novacut.editor.engine.EngineStringExtractionAuditTest \
+            --tests com.novacut.editor.engine.SettingsConsumerRatchetTest \
+            --no-daemon --max-workers=2
+
+      - name: Build release APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon --max-workers=2
+          ls -lh app/build/outputs/apk/release/
+
+      - name: Stage release artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          for f in app/build/outputs/apk/release/*-arm64-v8a-release.apk; do
+            [ -f "$f" ] && cp "$f" "dist/ClearCut-zhCN-${SHORT_SHA}-arm64-v8a.apk"
+          done
+          if [ "${{ inputs.build_universal }}" = "true" ]; then
+            for f in app/build/outputs/apk/release/*-universal-release.apk; do
+              [ -f "$f" ] && cp "$f" "dist/ClearCut-zhCN-${SHORT_SHA}-universal.apk"
+            done
+            for f in app/build/outputs/apk/release/*-armeabi-v7a-release.apk; do
+              [ -f "$f" ] && cp "$f" "dist/ClearCut-zhCN-${SHORT_SHA}-armeabi-v7a.apk"
+            done
+          fi
+          if ! ls dist/*.apk >/dev/null 2>&1; then
+            echo "Fallback: copying all release APKs"
+            cp app/build/outputs/apk/release/*.apk dist/
+          fi
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh dist/
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload APK workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClearCut-zhCN-APK
+          path: dist/*
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          TAG="zh-cn-${SHORT_SHA}"
+          NOTES="ClearCut 简体中文深度汉化版 (基于上游 ${SHORT_SHA})。
+
+          - 补全二级菜单、弹窗、特效/音频/转场/混合模式/字幕模板/隐私仪表板/撤销历史等 554 条汉化资源（三语镜像对齐）。
+          - 新增设置页「外观 → 应用语言」切换开关（跟随系统 / 简体中文 / English / Español，兼容 Android 8–17）。
+          - 注意：本包由 Fork 签名密钥编译，与官方 Release 签名不同，首次安装前请先备份项目并卸载官方旧版。"
+          gh release delete "${TAG}" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "${TAG}" dist/* \
+            --title "ClearCut 简体中文深度汉化版 (${SHORT_SHA})" \
+            --notes "${NOTES}" \
+            --latest
+
+      - name: Clean temporary keystore
+        if: always()
+        run: rm -f release-zh.p12 keystore.properties

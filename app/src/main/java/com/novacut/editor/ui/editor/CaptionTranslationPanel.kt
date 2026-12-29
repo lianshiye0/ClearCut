@@ -41,6 +41,7 @@ import com.novacut.editor.engine.CaptionTranslationEngine.EditorRow
 import com.novacut.editor.engine.CaptionTranslationEngine.EditorRowState
 import com.novacut.editor.engine.CaptionTranslationEngine.LanguagePairQuality
 import com.novacut.editor.ui.theme.Radius
+import com.novacut.editor.ui.localizedName
 
 /**
  * Caption translation panel (R5.4a UI / RESEARCH_FEATURE_PLAN_2026-05-25
@@ -212,7 +213,7 @@ private fun LanguageChip(
 private fun QualityChip(quality: LanguagePairQuality) {
     val color = qualityColor(quality)
     Text(
-        text = stringResource(R.string.caption_translation_quality_chip_format, quality.displayName),
+        text = stringResource(R.string.caption_translation_quality_chip_format, quality.localizedName()),
         color = color,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.SemiBold,

@@ -81,12 +81,12 @@ fun TranscriptEditorPanel(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 PremiumPanelPill(
-                    text = "${transcript.words.size} words",
+                    text = stringResource(R.string.transcript_words_pill, transcript.words.size),
                     accent = ClearCutAccents.Blue
                 )
                 if (selectedWordIndices.isNotEmpty()) {
                     PremiumPanelPill(
-                        text = "${selectedWordIndices.size} selected",
+                        text = stringResource(R.string.transcript_selected_pill, selectedWordIndices.size),
                         accent = ClearCutAccents.Peach
                     )
                 }
@@ -177,6 +177,7 @@ private fun TranscriptWord(
         isSelected -> ClearCutAccents.Red
         else -> semanticColors.text
     }
+    val selectedCd = stringResource(R.string.transcript_word_selected_cd, text)
 
     Text(
         text = text,
@@ -190,7 +191,7 @@ private fun TranscriptWord(
             .semantics {
                 role = Role.Checkbox
                 selected = isSelected
-                contentDescription = if (isSelected) "$text (selected for removal)" else text
+                contentDescription = if (isSelected) selectedCd else text
             }
     )
 }

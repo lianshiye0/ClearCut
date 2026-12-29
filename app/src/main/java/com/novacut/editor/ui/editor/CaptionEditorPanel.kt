@@ -57,6 +57,7 @@ import com.novacut.editor.model.CaptionStyle
 import com.novacut.editor.model.CaptionStyleType
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.novacut.editor.ui.localizedName
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -476,7 +477,7 @@ private fun CaptionImportPreviewDialog(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(stringResource(R.string.caption_import_format, preview.format.displayName))
-                Text(stringResource(R.string.caption_import_encoding, preview.encoding?.displayName ?: "unknown"))
+                Text(stringResource(R.string.caption_import_encoding, preview.encoding?.displayName ?: stringResource(R.string.cap_trans_q_unknown)))
                 Text(stringResource(R.string.caption_import_cues, preview.cues.size))
                 Text(stringResource(R.string.caption_import_duration, formatCaptionImportDuration(preview.durationMs)))
                 Text(stringResource(R.string.caption_import_language, preview.language, confidence))
@@ -489,7 +490,7 @@ private fun CaptionImportPreviewDialog(
                 )
                 preview.failure?.let { failure ->
                     Text(
-                        text = failure.displayName,
+                        text = failure.localizedName(),
                         color = ClearCutAccents.Red,
                         style = MaterialTheme.typography.bodySmall,
                     )

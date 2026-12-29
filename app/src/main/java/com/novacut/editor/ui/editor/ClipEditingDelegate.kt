@@ -354,11 +354,11 @@ class ClipEditingDelegate(
 
             val incompatibilityMessage = affected.firstNotNullOfOrNull { (track, _) ->
                 when (track.type) {
-                    TrackType.AUDIO -> if (!hasAudioTrack) "Replacement needs an audio track" else null
+                    TrackType.AUDIO -> if (!hasAudioTrack) appContext.getString(R.string.clip_replace_audio_only) else null
                     TrackType.VIDEO, TrackType.OVERLAY -> {
-                        if (!hasVisualTrack) "Replacement needs a video or image track" else null
+                        if (!hasVisualTrack) appContext.getString(R.string.clip_replace_visual_only) else null
                     }
-                    else -> "Replacement is not valid for this track type"
+                    else -> appContext.getString(R.string.clip_replace_invalid_track)
                 }
             }
             if (incompatibilityMessage != null) {
@@ -811,7 +811,7 @@ class ClipEditingDelegate(
         // source sequence. Keep the already-prepared player timeline so Play
         // can continue immediately instead of rebuffering every new half.
         saveProject()
-        showToast(if (splitCandidates.size > 1) "Clips split" else "Clip split")
+        showToast(appContext.getString(if (splitCandidates.size > 1) R.string.clip_split_many else R.string.clip_split_one))
     }
 
     // --- Trim ---
@@ -1111,19 +1111,19 @@ class ClipEditingDelegate(
         val incompatibilityMessage = when (targetTrack.type) {
             TrackType.AUDIO -> {
                 if (!clipHasAudio) {
-                    "Only clips with audio can go on audio tracks"
+                    appContext.getString(R.string.clip_move_audio_only)
                 } else {
                     null
                 }
             }
             TrackType.VIDEO, TrackType.OVERLAY -> {
                 if (!clipHasVisual) {
-                    "Only photo or video clips can go on visual tracks"
+                    appContext.getString(R.string.clip_move_visual_only)
                 } else {
                     null
                 }
             }
-            else -> "Clips can't be moved to this track type"
+            else -> appContext.getString(R.string.clip_move_invalid_track)
         }
 
         if (incompatibilityMessage != null) {

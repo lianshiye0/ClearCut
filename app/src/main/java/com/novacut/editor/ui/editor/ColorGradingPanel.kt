@@ -916,14 +916,15 @@ private fun ColorGradingTabChip(
     }
 }
 
-private fun colorGradeSummary(grade: ColorGrade): String {
-    return when {
-        grade.lutPath != null -> "A LUT is loaded and ready to blend with the current primary correction."
-        grade.hslQualifier != null -> "The qualifier is active, so secondary hue and luma refinements are available."
-        grade.hasPrimaryAdjustments() -> "Primary corrections are active across the tone wheels or channel offsets."
-        else -> "No correction has been pushed yet, so this clip is ready for a clean starting grade."
+@Composable
+private fun colorGradeSummary(grade: ColorGrade): String = stringResource(
+    when {
+        grade.lutPath != null -> R.string.color_summary_lut_loaded
+        grade.hslQualifier != null -> R.string.color_summary_qualifier_active
+        grade.hasPrimaryAdjustments() -> R.string.color_summary_primary_active
+        else -> R.string.color_summary_clean
     }
-}
+)
 
 private fun ColorGrade.hasPrimaryAdjustments(): Boolean {
     return liftR != 0f ||

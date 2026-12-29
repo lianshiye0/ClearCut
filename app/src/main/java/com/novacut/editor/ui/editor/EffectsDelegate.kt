@@ -7,6 +7,7 @@ import com.novacut.editor.model.Transition
 import com.novacut.editor.model.TransitionEasing
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.UUID
+import com.novacut.editor.ui.localizedName
 
 class EffectsDelegate(
     private val stateFlow: MutableStateFlow<EditorState>,
@@ -24,7 +25,7 @@ class EffectsDelegate(
         // Guard against duplicate effect types
         val clip = stateFlow.value.tracks.flatMap { it.clips }.firstOrNull { it.id == clipId }
         if (clip?.effects?.any { it.type == effect.type } == true) {
-            showToast(appContext.getString(R.string.effects_already_applied_toast, effect.type.displayName))
+            showToast(appContext.getString(R.string.effects_already_applied_toast, effect.type.localizedName(appContext)))
             return
         }
         saveUndoState("Add effect")

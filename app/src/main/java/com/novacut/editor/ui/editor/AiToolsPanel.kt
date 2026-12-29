@@ -269,7 +269,7 @@ fun AiToolsPanel(
 
     PremiumEditorPanel(
         title = stringResource(R.string.ai_tools_title),
-        subtitle = "Stage on-device assists, model downloads, and clip-aware magic.",
+        subtitle = stringResource(R.string.ai_tools_subtitle),
         icon = Icons.Default.AutoAwesome,
         accent = ClearCutAccents.Mauve,
         onClose = onClose,
@@ -284,16 +284,16 @@ fun AiToolsPanel(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Creative stack",
+                        text = stringResource(R.string.ai_tools_creative_stack),
                         style = MaterialTheme.typography.titleMedium,
                         color = semanticColors.text
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = if (hasSelectedClip) {
-                            "Your selected clip is ready for captioning, cleanup, reframing, and enhancement."
+                            stringResource(R.string.ai_tools_stack_selected)
                         } else {
-                            "Most tools unlock once a clip is selected, so the panel explains what is ready now and what needs media."
+                            stringResource(R.string.ai_tools_stack_empty)
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = semanticColors.subtext
@@ -307,7 +307,7 @@ fun AiToolsPanel(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PremiumPanelPill(
-                        text = "${readyTools.size} ready",
+                        text = stringResource(R.string.ai_tools_ready_count, readyTools.size),
                         accent = ClearCutAccents.Mauve
                     )
                     PremiumPanelPill(
@@ -374,8 +374,8 @@ fun AiToolsPanel(
             description = when (whisperModelState) {
                 WhisperModelState.READY -> stringResource(R.string.ai_whisper_active)
                 WhisperModelState.NOT_DOWNLOADED -> stringResource(R.string.ai_whisper_description)
-                WhisperModelState.ERROR -> "Retry to restore captioning, voice analysis, and speech-driven tools."
-                WhisperModelState.DOWNLOADING -> "Downloading the speech-to-text model for on-device transcription."
+                WhisperModelState.ERROR -> stringResource(R.string.ai_tools_whisper_error_desc)
+                WhisperModelState.DOWNLOADING -> stringResource(R.string.ai_tools_whisper_downloading_desc)
             },
             progress = if (whisperModelState == WhisperModelState.DOWNLOADING) whisperDownloadProgress else null,
             primaryActionLabel = when (whisperModelState) {
@@ -411,10 +411,10 @@ fun AiToolsPanel(
                 else -> stringResource(R.string.ai_segmentation_size)
             },
             description = when (segmentationModelState) {
-                SegmentationModelState.READY -> "Background-aware tools are armed for matte extraction and smart composites."
+                SegmentationModelState.READY -> stringResource(R.string.ai_tools_seg_ready_desc)
                 SegmentationModelState.NOT_DOWNLOADED -> stringResource(R.string.ai_segmentation_description)
-                SegmentationModelState.ERROR -> "Retry to restore background removal and AI compositing tools."
-                SegmentationModelState.DOWNLOADING -> "Downloading the segmentation model for on-device background isolation."
+                SegmentationModelState.ERROR -> stringResource(R.string.ai_tools_seg_error_desc)
+                SegmentationModelState.DOWNLOADING -> stringResource(R.string.ai_tools_seg_downloading_desc)
             },
             progress = if (segmentationModelState == SegmentationModelState.DOWNLOADING) segmentationDownloadProgress else null,
             primaryActionLabel = when (segmentationModelState) {
@@ -504,7 +504,7 @@ fun AiToolsPanel(
                     if (normalizedProgress > 0f) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Processing now",
+                                text = stringResource(R.string.ai_tools_processing_now),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = semanticColors.text
                             )
@@ -533,7 +533,7 @@ fun AiToolsPanel(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Processing now",
+                                text = stringResource(R.string.ai_tools_processing_now),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = semanticColors.text
                             )

@@ -34,6 +34,9 @@ import androidx.compose.ui.res.stringResource
 import com.novacut.editor.R
 import com.novacut.editor.model.*
 import java.util.Locale
+import com.novacut.editor.ui.localizedAnimatedTemplateDesc
+import com.novacut.editor.ui.localizedName
+import com.novacut.editor.ui.localizedTextTemplateName
 
 // Pre-built text templates
 val builtInTextTemplates = listOf(
@@ -472,7 +475,7 @@ fun TextTemplateGallery(
                 )
                 TextTemplateCategory.entries.forEach { category ->
                     TemplateCategoryChip(
-                        label = category.displayName,
+                        label = category.localizedName(),
                         selected = selectedCategory == category,
                         accent = templateCategoryAccent(category),
                         onClick = { selectedCategory = category }
@@ -517,7 +520,7 @@ fun TextTemplateGallery(
                 PremiumPanelPill(
                     text = stringResource(
                         R.string.panel_text_template_category_format,
-                        selectedCategory?.displayName ?: stringResource(R.string.panel_text_template_all)
+                        selectedCategory?.localizedName() ?: stringResource(R.string.panel_text_template_all)
                     ),
                     accent = selectedCategory?.let(::templateCategoryAccent) ?: ClearCutAccents.Sky
                 )
@@ -660,7 +663,7 @@ private fun TemplateCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = template.name,
+                    text = localizedTextTemplateName(template.id, template.name),
                     color = semanticColors.text,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -678,7 +681,7 @@ private fun TemplateCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PremiumPanelPill(
-                        text = template.category.displayName,
+                        text = template.category.localizedName(),
                         accent = accent
                     )
                     PremiumPanelPill(
@@ -811,7 +814,7 @@ private fun AnimatedTemplateCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = template.name,
+                    text = localizedTextTemplateName(template.id, template.name),
                     color = semanticColors.text,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -819,7 +822,7 @@ private fun AnimatedTemplateCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = template.description,
+                    text = localizedAnimatedTemplateDesc(template.id, template.description),
                     color = semanticColors.subtext,
                     style = MaterialTheme.typography.bodySmall,
                     minLines = 2
@@ -829,11 +832,11 @@ private fun AnimatedTemplateCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PremiumPanelPill(
-                        text = template.category.displayName,
+                        text = template.category.localizedName(),
                         accent = template.accent
                     )
                     PremiumPanelPill(
-                        text = template.animation.displayName,
+                        text = template.animation.localizedName(),
                         accent = ClearCutAccents.Pink
                     )
                 }

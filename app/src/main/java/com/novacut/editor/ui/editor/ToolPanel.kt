@@ -44,6 +44,8 @@ import com.novacut.editor.ui.theme.LocalClearCutColors
 import com.novacut.editor.ui.theme.Radius
 import com.novacut.editor.ui.theme.TouchTarget
 import java.util.Locale
+import com.novacut.editor.ui.localizedEffectParamLabel
+import com.novacut.editor.ui.localizedName
 
 // --- Tab & sub-menu data ---
 
@@ -695,7 +697,7 @@ fun EffectsPanel(
                         onClick = { selectedCategory = category },
                         label = {
                             Text(
-                                text = category.displayName,
+                                text = category.localizedName(),
                                 style = MaterialTheme.typography.labelMedium
                             )
                         },
@@ -823,7 +825,7 @@ fun EffectsPanel(
                         ) {
                             Icon(
                                 imageVector = effectIcon(selectedCategory),
-                                contentDescription = effectType.displayName,
+                                contentDescription = effectType.localizedName(),
                                 tint = if (isApplied) accent else semanticColors.subtext,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -831,14 +833,14 @@ fun EffectsPanel(
 
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = effectType.displayName,
+                                text = effectType.localizedName(),
                                 color = semanticColors.text,
                                 style = MaterialTheme.typography.titleSmall,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = selectedCategory.displayName,
+                                text = selectedCategory.localizedName(),
                                 color = semanticColors.subtext,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -872,7 +874,7 @@ fun EffectAdjustmentPanel(
     val accent = effectAccent(effect.type.category)
 
     PremiumEditorPanel(
-        title = effect.type.displayName,
+        title = effect.type.localizedName(),
         subtitle = stringResource(R.string.panel_effect_adjust_subtitle),
         icon = effectIcon(effect.type.category),
         accent = accent,
@@ -903,7 +905,7 @@ fun EffectAdjustmentPanel(
                 accent = if (effect.enabled) ClearCutAccents.Green else semanticColors.subtext
             )
             PremiumPanelPill(
-                text = effect.type.category.displayName,
+                text = effect.type.category.localizedName(),
                 accent = accent
             )
         }
@@ -915,7 +917,7 @@ fun EffectAdjustmentPanel(
             val de = onEffectDragEnded
             for ((key, range) in ranges) {
                 val currentValue = effect.params[key] ?: defaults[key] ?: 0f
-                EffectSlider(range.label, currentValue, range.min, range.max, ds, de) {
+                EffectSlider(localizedEffectParamLabel(key, range.label), currentValue, range.min, range.max, ds, de) {
                     onUpdateParams(effect.params + (key to it))
                 }
             }
@@ -1184,7 +1186,7 @@ fun TransformPanel(
                     )
                     TransformMetricCard(
                         label = stringResource(R.string.tool_rotation),
-                        value = "${formatSigned(clip.rotation)} deg",
+                        value = stringResource(R.string.tool_rotation_deg_format, formatSigned(clip.rotation)),
                         accent = ClearCutAccents.Mauve,
                         modifier = Modifier.width(metricWidth)
                     )
@@ -1550,7 +1552,7 @@ fun TransitionPicker(
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = if (currentTransition != null) {
-                    currentTransition.type.displayName
+                    currentTransition.type.localizedName()
                 } else {
                     stringResource(R.string.panel_transition_none_selected)
                 },
@@ -1669,7 +1671,7 @@ fun TransitionPicker(
                         FilterChip(
                             selected = isSelected,
                             onClick = { onEasingChanged(easing) },
-                            label = { Text(easing.displayName) },
+                            label = { Text(easing.localizedName()) },
                             colors = FilterChipDefaults.filterChipColors(
                                 containerColor = semanticColors.surfaceLow,
                                 selectedContainerColor = ClearCutAccents.Lavender.copy(alpha = 0.3f),
@@ -1729,13 +1731,13 @@ private fun TransitionOptionCard(
             ) {
                 Icon(
                     icon,
-                    contentDescription = type.displayName,
+                    contentDescription = type.localizedName(),
                     tint = if (isActive) ClearCutAccents.Mauve else semanticColors.subtext,
                     modifier = Modifier.size(20.dp)
                 )
             }
             Text(
-                text = type.displayName,
+                text = type.localizedName(),
                 color = if (isActive) ClearCutAccents.Mauve else semanticColors.text,
                 style = MaterialTheme.typography.titleSmall,
                 textAlign = TextAlign.Center,

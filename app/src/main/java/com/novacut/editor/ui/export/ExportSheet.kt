@@ -138,6 +138,7 @@ import java.util.Date
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import com.novacut.editor.ui.localizedName
 
 enum class ExportSheetPresentation {
     BOTTOM_SHEET,
@@ -973,7 +974,7 @@ fun ExportSheet(
                         SubtitleFormat.entries.forEach { format ->
                             FilterChip(
                                 onClick = { onConfigChanged(config.copy(subtitleFormat = format)) },
-                                label = { Text(format.displayName, style = MaterialTheme.typography.labelMedium) },
+                                label = { Text(format.localizedName(), style = MaterialTheme.typography.labelMedium) },
                                 selected = config.subtitleFormat == format,
                                 colors = exportChipColors(ClearCutAccents.Blue)
                             )
@@ -1169,7 +1170,7 @@ fun ExportSheet(
                         FrameCaptureFormat.entries.forEach { format ->
                             FilterChip(
                                 onClick = { onConfigChanged(config.copy(captureFormat = format)) },
-                                label = { Text(format.displayName, style = MaterialTheme.typography.labelMedium) },
+                                label = { Text(localizedFrameCaptureFormat(format), style = MaterialTheme.typography.labelMedium) },
                                 selected = config.captureFormat == format,
                                 colors = exportChipColors(ClearCutAccents.Green)
                             )
@@ -1643,7 +1644,7 @@ fun ExportSheet(
                             onClick = {
                                 onConfigChanged(config.copy(targetSizeBytes = preset.sizeBytes))
                             },
-                            label = { Text(preset.displayName, style = MaterialTheme.typography.labelMedium) },
+                            label = { Text(preset.localizedName(), style = MaterialTheme.typography.labelMedium) },
                             selected = config.targetSizeBytes == preset.sizeBytes,
                             colors = exportChipColors(ClearCutAccents.Pink)
                         )

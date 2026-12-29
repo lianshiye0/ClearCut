@@ -80,6 +80,7 @@ import com.novacut.editor.ui.theme.Motion
 import com.novacut.editor.ui.theme.Radius
 import com.novacut.editor.ui.theme.Spacing
 import java.io.File
+import com.novacut.editor.AppLocaleManager
 
 private enum class SettingsAiModelRemovalTarget {
     WHISPER,
@@ -569,6 +570,31 @@ fun SettingsScreen(
                 value = settings.appearanceMode.displayLabel(),
                 options = appearanceModes.map { it.displayLabel() },
                 onSelected = { index -> viewModel.setAppearanceMode(appearanceModes[index]) }
+            )
+            val appLanguageTags = AppLocaleManager.supportedTags
+            val currentLanguageTag = remember(context, LocalConfiguration.current) {
+                AppLocaleManager.currentTag(context)
+            }
+            val appLanguageLabels = listOf(
+                stringResource(R.string.settings_app_language_system),
+                stringResource(R.string.settings_app_language_zh_cn),
+                stringResource(R.string.settings_app_language_en),
+                stringResource(R.string.settings_app_language_es),
+            )
+            val currentLanguageIndex = appLanguageTags.indexOf(currentLanguageTag).coerceAtLeast(0)
+            SettingsDropdown(
+                icon = Icons.Default.Language,
+                accent = ClearCutAccents.Lavender,
+                label = stringResource(R.string.settings_app_language),
+                description = stringResource(R.string.settings_app_language_description),
+                value = appLanguageLabels[currentLanguageIndex],
+                options = appLanguageLabels,
+                onSelected = { index ->
+                    val chosen = appLanguageTags[index]
+                    if (chosen != currentLanguageTag) {
+                        AppLocaleManager.setTag(context, chosen)
+                    }
+                }
             )
         }
 

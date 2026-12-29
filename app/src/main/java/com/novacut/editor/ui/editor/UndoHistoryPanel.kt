@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import com.novacut.editor.R
 import com.novacut.editor.model.UndoHistoryEntry
 import kotlinx.coroutines.delay
+import androidx.compose.ui.platform.LocalContext
+import com.novacut.editor.ui.localizedUndoDescription
 
 @Composable
 fun UndoHistoryPanel(
@@ -169,7 +171,7 @@ fun UndoHistoryPanel(
                                 entry = entry,
                                 isCurrent = isCurrent,
                                 isFuture = isFuture,
-                                relativeTime = formatRelativeTime(now, entry.timestamp),
+                                relativeTime = formatRelativeTime(now, entry.timestamp, LocalContext.current),
                                 onClick = { onJumpTo(entry.index) }
                             )
                         }
@@ -298,7 +300,7 @@ private fun UndoHistoryRow(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = entry.description,
+                        text = localizedUndoDescription(LocalContext.current, entry.description),
                         style = MaterialTheme.typography.titleSmall,
                         color = if (isFuture) semanticColors.subtext else semanticColors.text,
                         fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium,
@@ -325,15 +327,15 @@ private fun UndoHistoryRow(
     }
 }
 
-private fun formatRelativeTime(now: Long, timestamp: Long): String {
+private fun formatRelativeTime(now: Long, timestamp: Long, context: android.content.Context): String {
     val diffMs = now - timestamp
-    if (diffMs < 0) return "just now"
+    if (diffMs < 0) return context.getString(R.string.undo_time_just_now)
     val seconds = diffMs / 1000
     return when {
-        seconds < 5 -> "just now"
-        seconds < 60 -> "${seconds}s ago"
-        seconds < 3600 -> "${seconds / 60}m ago"
-        seconds < 86400 -> "${seconds / 3600}h ago"
-        else -> "${seconds / 86400}d ago"
+        seconds < 5 -> context.getString(R.string.undo_time_just_now)
+        seconds < 60 -> context.getString(R.string.undo_time_seconds_ago, seconds)
+        seconds < 3600 -> context.getString(R.string.undo_time_minutes_ago, seconds / 60)
+        seconds < 86400 -> context.getString(R.string.undo_time_hours_ago, seconds / 3600)
+        else -> context.getString(R.string.undo_time_days_ago, seconds / 86400)
     }
 }

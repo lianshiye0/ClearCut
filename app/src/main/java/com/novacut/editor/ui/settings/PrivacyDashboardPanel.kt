@@ -37,6 +37,8 @@ import com.novacut.editor.engine.PrivacyDashboard.Section
 import com.novacut.editor.ui.theme.ClearCutAccents
 import com.novacut.editor.ui.theme.LocalClearCutColors
 import com.novacut.editor.ui.theme.Radius
+import com.novacut.editor.ui.localizedName
+import com.novacut.editor.ui.localizedPrivacyControlSummary
 
 /**
  * Settings → Privacy panel (R5.5c UI / RESEARCH_FEATURE_PLAN_2026-05-25
@@ -149,14 +151,14 @@ private fun EntryCard(entry: DashboardEntry, actions: List<PrivacyDashboardActio
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            text = entry.category.displayName,
+            text = entry.category.localizedName(),
             color = LocalClearCutColors.current.text,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
         MetaLine(
             label = stringResource(R.string.privacy_dashboard_storage_label),
-            value = entry.location.displayName,
+            value = entry.location.localizedName(),
             accent = sectionAccent,
         )
         MetaLine(
@@ -169,7 +171,7 @@ private fun EntryCard(entry: DashboardEntry, actions: List<PrivacyDashboardActio
         )
         MetaLine(
             label = stringResource(R.string.privacy_dashboard_controls_label),
-            value = PrivacyDashboard.controlSummary(entry),
+            value = localizedPrivacyControlSummary(entry),
             accent = ClearCutAccents.Mauve,
         )
         if (actions.isEmpty()) {

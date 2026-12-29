@@ -131,7 +131,7 @@ private fun BackupImportReportBody(
         )
         feedback.errorMessage?.let {
             ReportCallout(
-                title = "Reason",
+                title = stringResource(R.string.feedback_reason),
                 body = it,
                 accent = ClearCutAccents.Red
             )
@@ -140,29 +140,29 @@ private fun BackupImportReportBody(
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.sm),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.sm)
         ) {
-            ReportMetric("Schema", "v${report.schemaVersion}", accent)
-            ReportMetric("Media", "${report.mediaResolved}/${report.mediaTotal}", if (report.mediaMissing > 0) ClearCutAccents.Peach else ClearCutAccents.Green)
-            ReportMetric("Warnings", report.warnings.size.toString(), if (report.warnings.isEmpty()) ClearCutAccents.Green else ClearCutAccents.Yellow)
-            ReportMetric("Project ID", if (report.projectIdCollided) "Regenerated" else "Clean", if (report.projectIdCollided) ClearCutAccents.Sapphire else ClearCutAccents.Green)
+            ReportMetric(stringResource(R.string.feedback_metric_schema), "v${report.schemaVersion}", accent)
+            ReportMetric(stringResource(R.string.feedback_metric_media), "${report.mediaResolved}/${report.mediaTotal}", if (report.mediaMissing > 0) ClearCutAccents.Peach else ClearCutAccents.Green)
+            ReportMetric(stringResource(R.string.feedback_metric_warnings), report.warnings.size.toString(), if (report.warnings.isEmpty()) ClearCutAccents.Green else ClearCutAccents.Yellow)
+            ReportMetric(stringResource(R.string.feedback_metric_project_id), stringResource(if (report.projectIdCollided) R.string.feedback_id_regenerated else R.string.feedback_id_clean), if (report.projectIdCollided) ClearCutAccents.Sapphire else ClearCutAccents.Green)
         }
         if (report.mediaMissing > 0) {
             ReportCallout(
-                title = "Missing media",
-                body = "${report.mediaMissing} linked file(s) were not bundled or could not be restored. Relink them before export.",
+                title = stringResource(R.string.feedback_missing_media_title),
+                body = stringResource(R.string.feedback_missing_media_body, report.mediaMissing),
                 accent = ClearCutAccents.Peach
             )
             report.unresolvedMediaUris.take(4).forEach { uri ->
                 ReportIssueRow(
-                    severity = "Media",
+                    severity = stringResource(R.string.feedback_severity_media),
                     path = uri,
-                    message = "Still points to the original location.",
-                    suggestedFix = "Open Media Manager and relink this asset.",
+                    message = stringResource(R.string.feedback_still_points_original),
+                    suggestedFix = stringResource(R.string.feedback_open_media_manager_fix),
                     accent = ClearCutAccents.Peach
                 )
             }
             if (report.unresolvedMediaUris.size > 4) {
                 Text(
-                    text = "+${report.unresolvedMediaUris.size - 4} more missing media reference(s)",
+                    text = stringResource(R.string.feedback_more_missing_media, report.unresolvedMediaUris.size - 4),
                     color = semanticColors.subtext,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -170,8 +170,8 @@ private fun BackupImportReportBody(
         }
         report.warnings.forEach { warning ->
             ReportIssueRow(
-                severity = "Warning",
-                path = "Archive",
+                severity = stringResource(R.string.feedback_severity_warning),
+                path = stringResource(R.string.feedback_archive_path),
                 message = warning,
                 suggestedFix = null,
                 accent = ClearCutAccents.Yellow
@@ -272,7 +272,13 @@ private fun TimelineExchangeReportBody(
                 TimelineExchangeValidator.Severity.INFO -> ClearCutAccents.Sapphire
             }
             ReportIssueRow(
-                severity = issue.severity.name.lowercase().replaceFirstChar { it.uppercase() },
+                severity = stringResource(
+                    when (issue.severity) {
+                        TimelineExchangeValidator.Severity.ERROR -> R.string.feedback_severity_error
+                        TimelineExchangeValidator.Severity.WARNING -> R.string.feedback_severity_warning
+                        TimelineExchangeValidator.Severity.INFO -> R.string.feedback_severity_info
+                    }
+                ),
                 path = issue.path,
                 message = issue.message,
                 suggestedFix = issue.suggestedFix,
@@ -281,7 +287,7 @@ private fun TimelineExchangeReportBody(
         }
         if (report.issues.size > 8) {
             Text(
-                text = "+${report.issues.size - 8} more issue(s)",
+                text = stringResource(R.string.feedback_more_issues, report.issues.size - 8),
                 color = semanticColors.subtext,
                 style = MaterialTheme.typography.bodySmall
             )

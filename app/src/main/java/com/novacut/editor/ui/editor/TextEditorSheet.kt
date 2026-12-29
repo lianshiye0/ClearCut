@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.novacut.editor.R
 import com.novacut.editor.model.*
+import com.novacut.editor.ui.localizedName
 
 private data class TextColorOption(val value: Long, val labelRes: Int)
 
@@ -262,7 +263,7 @@ fun TextEditorSheet(
             ) {
                 Text(stringResource(R.string.text_editor_font), color = semanticColors.subtextStrong, style = MaterialTheme.typography.labelLarge)
                 Text(
-                    text = "Import",
+                    text = stringResource(R.string.text_editor_import_font),
                     color = ClearCutAccents.Mauve,
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier
@@ -386,7 +387,7 @@ fun TextEditorSheet(
                 items(TextAnimation.entries.toList()) { anim ->
                     FilterChip(
                         onClick = { animIn = anim },
-                        label = { Text(anim.displayName, style = MaterialTheme.typography.labelMedium) },
+                        label = { Text(anim.localizedName(), style = MaterialTheme.typography.labelMedium) },
                         selected = animIn == anim,
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = semanticColors.panel,
@@ -403,7 +404,7 @@ fun TextEditorSheet(
                 items(TextAnimation.entries.toList()) { anim ->
                     FilterChip(
                         onClick = { animOut = anim },
-                        label = { Text(anim.displayName, style = MaterialTheme.typography.labelMedium) },
+                        label = { Text(anim.localizedName(), style = MaterialTheme.typography.labelMedium) },
                         selected = animOut == anim,
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = semanticColors.panel,

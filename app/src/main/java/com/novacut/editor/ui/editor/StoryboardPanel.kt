@@ -45,6 +45,7 @@ import com.novacut.editor.R
 import com.novacut.editor.model.StoryboardCard
 import com.novacut.editor.model.StoryboardCardStatus
 import com.novacut.editor.ui.theme.TouchTarget
+import com.novacut.editor.ui.localizedName
 
 @Composable
 fun StoryboardPanel(
@@ -169,7 +170,7 @@ fun StoryboardPanel(
                                         StoryboardCardStatus.entries.forEach { status ->
                                             val selected = card.status == status
                                             Text(
-                                                status.displayName,
+                                                status.localizedName(),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = if (selected) statusColor(status) else semanticColors.overlay,
                                                 modifier = Modifier
@@ -219,7 +220,7 @@ fun StoryboardPanel(
         if (cards.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(
-                "${cards.size} shot${if (cards.size != 1) "s" else ""} • ${cards.sumOf { it.targetDurationMs / 1000 }}s target",
+                stringResource(R.string.storyboard_summary_format, cards.size, cards.sumOf { it.targetDurationMs / 1000 }),
                 style = MaterialTheme.typography.labelSmall,
                 color = semanticColors.subtext
             )

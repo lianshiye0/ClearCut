@@ -130,6 +130,8 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.roundToLong
 import com.novacut.editor.engine.redacted
+import com.novacut.editor.ui.localizedName
+import com.novacut.editor.ui.localizedUndoDescription
 
 private const val TIMELINE_BASE_SCALE = 0.15f
 // Min zoom lowered from 0.1 → 0.01 so a ~10-minute video fits the phone viewport
@@ -2772,7 +2774,7 @@ class EditorViewModel @Inject constructor(
         val snapshot = ProjectSnapshot(
             projectId = s.project.id,
             timestamp = System.currentTimeMillis(),
-            label = label.ifEmpty { "Snapshot ${s.projectSnapshots.size + 1}" },
+            label = label.ifEmpty { text(R.string.vm_snapshot_default_label, s.projectSnapshots.size + 1) },
             stateJson = json
         )
         _state.update { it.copy(projectSnapshots = it.projectSnapshots + snapshot) }
@@ -3048,10 +3050,10 @@ class EditorViewModel @Inject constructor(
                     val report = result.report
                     val message = when {
                         report.mediaMissing > 0 ->
-                            "Backup imported. ${report.mediaMissing} media file(s) are missing, so relink them before you export"
+                            text(R.string.backup_import_missing_toast, report.mediaMissing)
                         report.warnings.isNotEmpty() ->
-                            "Backup imported (${report.summary})"
-                        else -> "Backup imported successfully"
+                            text(R.string.backup_import_summary_toast, report.summary)
+                        else -> text(R.string.backup_import_success_toast)
                     }
                     if (report.mediaMissing > 0 || report.warnings.isNotEmpty() || report.projectIdCollided) {
                         _state.update {
@@ -3059,8 +3061,8 @@ class EditorViewModel @Inject constructor(
                                 media.copy(
                                     backupImportFeedback = BackupImportFeedback(
                                         succeeded = true,
-                                        title = "Backup imported with notes",
-                                        body = "ClearCut restored the timeline, but this archive needs review before you export or hand it off.",
+                                        title = text(R.string.backup_import_notes_title),
+                                        body = text(R.string.backup_import_notes_body),
                                         report = report
                                     )
                                 )
@@ -3075,8 +3077,8 @@ class EditorViewModel @Inject constructor(
                             media.copy(
                                 backupImportFeedback = BackupImportFeedback(
                                     succeeded = false,
-                                    title = "Backup import failed",
-                                    body = "ClearCut left the current project unchanged.",
+                                    title = text(R.string.backup_import_failed_title),
+                                    body = text(R.string.backup_import_failed_body),
                                     report = result.report,
                                     errorMessage = reason
                                 )
@@ -3165,7 +3167,7 @@ class EditorViewModel @Inject constructor(
         _playheadMs.value = _state.value.playheadMs
         rebuildTimeline()
         saveProject()
-        showToast(text(R.string.vm_restored_toast, target.description))
+        showToast(text(R.string.vm_restored_toast, localizedUndoDescription(appContext, target.description)))
     }
 
     // --- Command Palette ---
@@ -3313,7 +3315,7 @@ class EditorViewModel @Inject constructor(
             )
         }
         saveProject()
-        showToast(text(R.string.vm_caption_style_applied_toast, template.type.displayName))
+        showToast(text(R.string.vm_caption_style_applied_toast, template.type.localizedName(appContext)))
     }
 
     // --- Beat Sync ---
@@ -3942,7 +3944,7 @@ class EditorViewModel @Inject constructor(
                     showToast(text(R.string.vm_noise_analysis_failed_toast))
                     return@launch
                 }
-                val analysisText = "Detected ${noiseProfile.type} noise, SNR: ${noiseProfile.estimatedSnrDb.toInt()} dB" +
+                val analysisText = text(R.string.vm_noise_detected_format, noiseProfile.type, noiseProfile.estimatedSnrDb.toInt()) +
                     (noiseProfile.dominantFreqHz?.let { " @ ${it.toInt()} Hz" } ?: "")
                 _state.update { it.copyAi { ai -> ai.copy(noiseAnalysisResult = analysisText) } }
                 showToast(analysisText)
@@ -3986,7 +3988,7 @@ class EditorViewModel @Inject constructor(
                     s.copy(
                         ai = s.ai.copy(
                             isAnalyzingNoise = false,
-                            noiseAnalysisResult = "$analysisText. Applied ${mode.displayName} (${result.detail})"
+                            noiseAnalysisResult = text(R.string.vm_noise_applied_format, analysisText, mode.localizedName(appContext), result.detail)
                         ),
                         tracks = s.tracks.map { track ->
                             track.copy(clips = track.clips.map { c ->
@@ -3998,7 +4000,7 @@ class EditorViewModel @Inject constructor(
                     )
                 }
                 saveProject()
-                showToast(text(R.string.vm_noise_reduction_applied_toast, mode.displayName))
+                showToast(text(R.string.vm_noise_reduction_applied_toast, mode.localizedName(appContext)))
             } catch (e: Exception) {
                 _state.update {
                     it.copyAi { ai ->
@@ -4242,8 +4244,8 @@ class EditorViewModel @Inject constructor(
                         .copyPanel { panel -> panel.copy(panels = panel.panels.closeAll()) }
                 }
                 showToast(
-                    if (review.proposals.isEmpty()) "Cut Assistant: nothing to trim"
-                    else "Cut Assistant: ${review.proposals.size} proposed cut(s)"
+                    if (review.proposals.isEmpty()) text(R.string.vm_cut_assistant_none)
+                    else text(R.string.vm_cut_assistant_count, review.proposals.size)
                 )
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -5395,7 +5397,7 @@ class EditorViewModel @Inject constructor(
             s.copy(globalTransitions = s.globalTransitions + transition)
         }
         saveProject()
-        showToast(type.displayName)
+        showToast(type.localizedName(appContext))
     }
 
     fun removeGlobalTransition(id: String) {
@@ -6176,7 +6178,7 @@ class EditorViewModel @Inject constructor(
                     it.copyExport { export ->
                         export.copy(
                             state = ExportState.ERROR,
-                            errorMessage = "Frame capture failed. Try another timestamp or source clip."
+                            errorMessage = text(R.string.vm_frame_capture_failed_detail)
                         )
                     }
                 }

@@ -50,6 +50,7 @@ import com.novacut.editor.model.ClipLabel
 import com.novacut.editor.model.TrackType
 import com.novacut.editor.ui.theme.ClearCutAccents
 import com.novacut.editor.ui.theme.LocalClearCutColors
+import com.novacut.editor.ui.localizedName
 
 /** Rows past this count stay hidden until a filter narrows the list, so huge projects stay responsive. */
 private const val SEQUENCE_INDEX_VISIBLE_ROWS = 300
@@ -129,12 +130,13 @@ fun SequenceIndexList(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 labelChoices.forEach { choice ->
                     val selected = label == choice
+                    val choiceName = choice.localizedName()
                     Box(
                         modifier = Modifier
                             .size(32.dp)
                             .background(Color(choice.argb), CircleShape)
                             .border(if (selected) 2.dp else 1.dp, if (selected) colors.text else colors.cardStroke, CircleShape)
-                            .semantics { contentDescription = choice.displayName }
+                            .semantics { contentDescription = choiceName }
                             .clickable(role = Role.Button) { label = if (selected) null else choice }
                     )
                 }

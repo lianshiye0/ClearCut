@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.novacut.editor.R
+import com.novacut.editor.ui.localizedCommandCategory
 
 data class CommandEntry(
     val actionId: String,
@@ -250,14 +251,14 @@ fun CommandPaletteSheet(
                                         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
                             )
                             Text(
-                                text = cmd.category,
+                                text = localizedCommandCategory(cmd.category),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                             )
                         }
                         if (cmd.requiresClip && !hasSelectedClip) {
                             Text(
-                                text = "Select clip",
+                                text = stringResource(R.string.cmd_select_clip_hint),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                             )

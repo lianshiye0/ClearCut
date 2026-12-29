@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.novacut.editor.R
 import com.novacut.editor.model.BlendMode
+import com.novacut.editor.ui.localizedName
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -70,7 +71,7 @@ fun BlendModeSelector(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 PremiumPanelPill(
-                    text = currentMode.displayName,
+                    text = currentMode.localizedName(),
                     accent = currentSection?.accent ?: ClearCutAccents.Peach
                 )
                 PremiumPanelPill(
@@ -175,7 +176,7 @@ private fun BlendModeOptionCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = mode.displayName,
+                    text = mode.localizedName(),
                     style = MaterialTheme.typography.titleSmall,
                     color = if (selected) accent else semanticColors.text,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
@@ -208,10 +209,11 @@ private data class BlendModeSection(
     val modes: List<BlendMode>
 )
 
+@Composable
 private fun blendModeSections(): List<BlendModeSection> = listOf(
     BlendModeSection(
-        title = "Foundation",
-        subtitle = "The most-used blend modes for everyday compositing, contrast, and soft overlays.",
+        title = stringResource(R.string.blend_sec_foundation_title),
+        subtitle = stringResource(R.string.blend_sec_foundation_sub),
         accent = ClearCutAccents.Peach,
         modes = listOf(
             BlendMode.NORMAL,
@@ -221,8 +223,8 @@ private fun blendModeSections(): List<BlendModeSection> = listOf(
         )
     ),
     BlendModeSection(
-        title = "Light and Shadow",
-        subtitle = "Push exposure up or down, then lean into harsher additive or subtractive blends.",
+        title = stringResource(R.string.blend_sec_light_title),
+        subtitle = stringResource(R.string.blend_sec_light_sub),
         accent = ClearCutAccents.Yellow,
         modes = listOf(
             BlendMode.DARKEN,
@@ -234,8 +236,8 @@ private fun blendModeSections(): List<BlendModeSection> = listOf(
         )
     ),
     BlendModeSection(
-        title = "Contrast",
-        subtitle = "Use these when you want the layer interaction to feel punchier, more graphic, or more unpredictable.",
+        title = stringResource(R.string.blend_sec_contrast_title),
+        subtitle = stringResource(R.string.blend_sec_contrast_sub),
         accent = ClearCutAccents.Mauve,
         modes = listOf(
             BlendMode.HARD_LIGHT,
@@ -245,8 +247,8 @@ private fun blendModeSections(): List<BlendModeSection> = listOf(
         )
     ),
     BlendModeSection(
-        title = "Color Channels",
-        subtitle = "Borrow hue, saturation, or luminance from one layer while keeping the rest from another.",
+        title = stringResource(R.string.blend_sec_color_title),
+        subtitle = stringResource(R.string.blend_sec_color_sub),
         accent = ClearCutAccents.Blue,
         modes = listOf(
             BlendMode.HUE,
@@ -257,44 +259,50 @@ private fun blendModeSections(): List<BlendModeSection> = listOf(
     )
 )
 
-private fun blendModeDescription(mode: BlendMode): String = when (mode) {
-    BlendMode.NORMAL -> "Leaves the clip untouched so it reads exactly as shot."
-    BlendMode.MULTIPLY -> "Deepens shadows and adds density, especially useful for texture and shadow passes."
-    BlendMode.SCREEN -> "Brightens footage by favoring highlights and softening dark areas."
-    BlendMode.OVERLAY -> "Combines multiply and screen for a punchier, contrast-heavy composite."
-    BlendMode.DARKEN -> "Keeps the darkest values from each layer."
-    BlendMode.LIGHTEN -> "Keeps the brightest values from each layer."
-    BlendMode.COLOR_DODGE -> "Pushes highlights hard for a glowy, high-energy finish."
-    BlendMode.COLOR_BURN -> "Adds a darker, more dramatic burn into the underlying image."
-    BlendMode.HARD_LIGHT -> "Creates a bold, high-contrast interaction that can feel graphic fast."
-    BlendMode.SOFT_LIGHT -> "Gives you a gentler contrast lift with a more natural finish."
-    BlendMode.DIFFERENCE -> "Subtracts the layers from each other for an edgy, inverted feel."
-    BlendMode.EXCLUSION -> "A softer variation of difference with less severe contrast."
-    BlendMode.HUE -> "Borrows just the hue from the selected clip."
-    BlendMode.SATURATION_BLEND -> "Borrows only the saturation, keeping brightness and hue from below."
-    BlendMode.COLOR -> "Applies hue and saturation while respecting the underlying luminance."
-    BlendMode.LUMINOSITY -> "Uses the selected clip for brightness while keeping underlying color."
-    BlendMode.ADD -> "Stacks light values together for energetic glows and overlays."
-    BlendMode.SUBTRACT -> "Pulls brightness out for darker, stylized interactions."
-}
+@Composable
+private fun blendModeDescription(mode: BlendMode): String = stringResource(
+    when (mode) {
+        BlendMode.NORMAL -> R.string.blend_desc_normal
+        BlendMode.MULTIPLY -> R.string.blend_desc_multiply
+        BlendMode.SCREEN -> R.string.blend_desc_screen
+        BlendMode.OVERLAY -> R.string.blend_desc_overlay
+        BlendMode.DARKEN -> R.string.blend_desc_darken
+        BlendMode.LIGHTEN -> R.string.blend_desc_lighten
+        BlendMode.COLOR_DODGE -> R.string.blend_desc_color_dodge
+        BlendMode.COLOR_BURN -> R.string.blend_desc_color_burn
+        BlendMode.HARD_LIGHT -> R.string.blend_desc_hard_light
+        BlendMode.SOFT_LIGHT -> R.string.blend_desc_soft_light
+        BlendMode.DIFFERENCE -> R.string.blend_desc_difference
+        BlendMode.EXCLUSION -> R.string.blend_desc_exclusion
+        BlendMode.HUE -> R.string.blend_desc_hue
+        BlendMode.SATURATION_BLEND -> R.string.blend_desc_saturation
+        BlendMode.COLOR -> R.string.blend_desc_color
+        BlendMode.LUMINOSITY -> R.string.blend_desc_luminosity
+        BlendMode.ADD -> R.string.blend_desc_add
+        BlendMode.SUBTRACT -> R.string.blend_desc_subtract
+    }
+)
 
-private fun blendModeShortHint(mode: BlendMode): String = when (mode) {
-    BlendMode.NORMAL -> "Original"
-    BlendMode.MULTIPLY -> "Darken"
-    BlendMode.SCREEN -> "Brighten"
-    BlendMode.OVERLAY -> "Punch"
-    BlendMode.DARKEN -> "Shadow"
-    BlendMode.LIGHTEN -> "Highlight"
-    BlendMode.COLOR_DODGE -> "Glow"
-    BlendMode.COLOR_BURN -> "Burn"
-    BlendMode.HARD_LIGHT -> "Graphic"
-    BlendMode.SOFT_LIGHT -> "Soft contrast"
-    BlendMode.DIFFERENCE -> "Invert"
-    BlendMode.EXCLUSION -> "Soft invert"
-    BlendMode.HUE -> "Hue only"
-    BlendMode.SATURATION_BLEND -> "Saturation"
-    BlendMode.COLOR -> "Colorize"
-    BlendMode.LUMINOSITY -> "Luma"
-    BlendMode.ADD -> "Add light"
-    BlendMode.SUBTRACT -> "Remove light"
-}
+@Composable
+private fun blendModeShortHint(mode: BlendMode): String = stringResource(
+    when (mode) {
+        BlendMode.NORMAL -> R.string.blend_hint_normal
+        BlendMode.MULTIPLY -> R.string.blend_hint_multiply
+        BlendMode.SCREEN -> R.string.blend_hint_screen
+        BlendMode.OVERLAY -> R.string.blend_hint_overlay
+        BlendMode.DARKEN -> R.string.blend_hint_darken
+        BlendMode.LIGHTEN -> R.string.blend_hint_lighten
+        BlendMode.COLOR_DODGE -> R.string.blend_hint_color_dodge
+        BlendMode.COLOR_BURN -> R.string.blend_hint_color_burn
+        BlendMode.HARD_LIGHT -> R.string.blend_hint_hard_light
+        BlendMode.SOFT_LIGHT -> R.string.blend_hint_soft_light
+        BlendMode.DIFFERENCE -> R.string.blend_hint_difference
+        BlendMode.EXCLUSION -> R.string.blend_hint_exclusion
+        BlendMode.HUE -> R.string.blend_hint_hue
+        BlendMode.SATURATION_BLEND -> R.string.blend_hint_saturation
+        BlendMode.COLOR -> R.string.blend_hint_color
+        BlendMode.LUMINOSITY -> R.string.blend_hint_luminosity
+        BlendMode.ADD -> R.string.blend_hint_add
+        BlendMode.SUBTRACT -> R.string.blend_hint_subtract
+    }
+)

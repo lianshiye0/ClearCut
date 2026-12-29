@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.novacut.editor.R
 import com.novacut.editor.engine.TtsEngine
+import com.novacut.editor.ui.localizedName
 
 private const val TTS_MAX_CHARS = 2000
 
@@ -118,7 +119,7 @@ fun TtsPanel(
                     accent = if (isSynthesizing) ClearCutAccents.Peach else ClearCutAccents.Green
                 )
                 PremiumPanelPill(
-                    text = selectedStyle.displayName,
+                    text = selectedStyle.localizedName(),
                     accent = ClearCutAccents.Sapphire
                 )
                 PremiumPanelPill(
@@ -318,7 +319,7 @@ private fun VoiceStyleCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = style.displayName,
+                text = style.localizedName(),
                 color = if (selected) accent else semanticColors.text,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold

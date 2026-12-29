@@ -69,6 +69,10 @@ class MainActivity : ComponentActivity() {
     private var shortcutValidationJob: Job? = null
     private var incomingIntentJob: Job? = null
 
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(base))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

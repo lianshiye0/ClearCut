@@ -74,6 +74,10 @@ class ClearCutApp : Application(), Configuration.Provider {
         val VERSION: String = "v${BuildConfig.VERSION_NAME}"
     }
 
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
         DebugRuntimePolicy.install()
@@ -112,10 +116,10 @@ class ClearCutApp : Application(), Configuration.Provider {
     private fun createNotificationChannels() {
         val exportChannel = NotificationChannel(
             CHANNEL_EXPORT,
-            "Export Progress",
+            getString(R.string.notif_channel_export_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Shows video export progress"
+            description = getString(R.string.notif_channel_export_desc)
             setShowBadge(false)
         }
         val nm = getSystemService(NotificationManager::class.java)
