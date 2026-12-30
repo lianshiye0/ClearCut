@@ -145,7 +145,7 @@ jobs:
       - name: Build release APKs
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease --dependency-verification off --no-daemon --max-workers=2
+          ./gradlew :app:assembleRelease -x generateNativeSbom --dependency-verification off --no-daemon --max-workers=2
           ls -lh app/build/outputs/apk/release/
 
       - name: Stage release artifacts
